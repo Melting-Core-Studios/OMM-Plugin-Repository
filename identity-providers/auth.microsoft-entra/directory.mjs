@@ -37,7 +37,7 @@ function group(row) {
   return {id:uid(row.id),name:row.displayName,writable:row.mailEnabled === false &&
     row.isAssignableToRole === false &&
     (row.onPremisesSyncEnabled === null || row.onPremisesSyncEnabled === false) &&
-    row.groupTypes.length === 0 && row.visibility !== 'HiddenMembership'};
+    row.groupTypes.length === 0 && [null,'Private','Public'].includes(row.visibility)};
 }
 
 export function createEntraDirectory({readRequest, writeRequest, managedGroupIds = []}) {

@@ -18,3 +18,5 @@ The current `open-map-monitor.plugin/v1` runtime and Ed25519-signed `repo.json` 
 Tests: `node --test tests/identity-providers.test.mjs` (also included by `npm test`).
 
 Protocol references: https://openid.net/specs/openid-connect-core-1_0.html and https://www.rfc-editor.org/rfc/rfc9700.
+
+For Backoffice-managed settings, group authorization and directory permissions, see [Directory access](DIRECTORY-ACCESS.md). The Entra directory adapter supports controlled membership writes; the Workspace adapter is read-only in this draft.

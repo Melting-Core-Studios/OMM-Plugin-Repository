@@ -4,7 +4,7 @@ import {createEntraDirectory} from '../identity-providers/auth.microsoft-entra/d
 import {createWorkspaceDirectory} from '../identity-providers/auth.google/directory.mjs';
 const a='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',v='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',u='cccccccc-cccc-cccc-cccc-cccccccccccc';
 const user={id:u,displayName:'Alex Example',mail:'alex@example.invalid',accountEnabled:true};
-const group={id:a,displayName:'OMM Admin',securityEnabled:true,mailEnabled:false,groupTypes:[],isAssignableToRole:false,onPremisesSyncEnabled:null};
+const group={id:a,displayName:'OMM Admin',securityEnabled:true,mailEnabled:false,groupTypes:[],isAssignableToRole:false,onPremisesSyncEnabled:null,visibility:null};
 test('Graph search escapes OData quotes and searches by name and email',async()=>{
   let called;
   const adapter=createEntraDirectory({readRequest:async(method,url)=>{called=new URL(url);return {value:[user]};}});
@@ -26,7 +26,7 @@ test('Entra mutation only touches selected mapped groups and removes membership 
   assert.equal(writes.length,2);
 });
 test('Entra blocks unsupported groups and unavailable write transport',async()=>{
-  for(const unsafe of [{groupTypes:['DynamicMembership']},{isAssignableToRole:true},{onPremisesSyncEnabled:true},{mailEnabled:true}]){
+  for(const unsafe of [{groupTypes:['DynamicMembership']},{isAssignableToRole:true},{onPremisesSyncEnabled:true},{mailEnabled:true},{visibility:'HiddenMembership'},{visibility:undefined}]){
     const adapter=createEntraDirectory({managedGroupIds:[a,v],readRequest:async(method,url)=>url.includes('/groups/')?{...group,...unsafe}:user,
       writeRequest:async()=>assert.fail('write must not happen')});
     await assert.rejects(adapter.changeMembership('add',a,u));
