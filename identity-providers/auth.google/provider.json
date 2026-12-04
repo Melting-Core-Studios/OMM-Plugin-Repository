@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.google",
+  "name": "Google",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "fixed",
+    "url": "https://accounts.google.com"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}
