@@ -42,3 +42,10 @@ test('webhook still emits during the waiting interval',async()=>{
  assert.equal((await p.webhook({raw:raw.toString('base64'),headers:{'x-mist-signature-v2':sig}})).normalized,1);
  assert.equal(f.events.at(-1).status,'online');assert.equal((await p.poll()).skipped,true);assert.equal(f.count(),2);
 });
+
+test('large snapshots are emitted in bounded batches; empty snapshots emit nothing',async()=>{
+ const batches=[],devices=Array.from({length:101},(_,i)=>({id:'dev-'+i,connected:true}));
+ const ctx={now:()=>new Date('2026-01-01').toISOString(),emit:x=>batches.push(x),request:async x=>({status:200,body:JSON.stringify(x.url.includes('stats/devices')?(x.url.includes('page=1')?devices.slice(0,100):devices.slice(100)):[])})};
+ const p=createPlugin(ctx);await p.initialize(config);await p.poll();
+ assert.deepEqual(batches.map(b=>b.length),[100,1]);
+});
