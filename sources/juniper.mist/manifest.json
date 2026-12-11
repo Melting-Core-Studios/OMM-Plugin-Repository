@@ -3,7 +3,7 @@
   "id": "juniper.mist",
   "name": "Juniper Mist",
   "publisher": "Open Map Monitor Community",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "transport": "webhook-v1",
   "capabilities": [
     "alerts",
@@ -37,6 +37,20 @@
       "label": "Webhook signing secret",
       "type": "password",
       "required": false
+    },
+    {
+      "key": "automaticRefreshAmount",
+      "label": "Automatic refresh timer",
+      "type": "number",
+      "required": false,
+      "help": "Whole units, default 5. Minimum 5 minutes. Webhooks remain immediate."
+    },
+    {
+      "key": "automaticRefreshUnit",
+      "label": "Automatic refresh unit",
+      "type": "text",
+      "required": false,
+      "help": "minutes, hours or days (default: minutes). Longer intervals can exceed telemetry freshness limits."
     }
   ]
 }

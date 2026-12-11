@@ -7,3 +7,38 @@ test('Mist discovery emits normalized status and signed webhooks reject unsigned
  await assert.rejects(plugin.webhook({raw:raw.toString('base64'),headers:{'x-mist-signature-v2':'invalid'}}),/signature/);
  const sig=createHmac('sha256','test-key').update(raw).digest('hex');const result=await plugin.webhook({raw:raw.toString('base64'),headers:{'x-mist-signature-v2':sig}});assert.equal(result.verified,true);assert.equal(events.at(-1).status,'online');
 });
+
+const config={host:'api.eu.mist.com',orgId:'org-1',apiToken:'test',webhookSecret:'test-key'};
+function clockFixture(){
+ let now=Date.parse('2026-01-01T00:00:00Z'),requests=0,fail=false,release=null,events=[];
+ const ctx={now:()=>new Date(now).toISOString(),emit:x=>events.push(...x),request:async x=>{requests++;if(release)await release;if(fail)return {status:503,body:'{}'};return {status:200,body:'[]'};}};
+ return {ctx,events,advance:ms=>{now+=ms},count:()=>requests,fail:value=>{fail=value},block:promise=>{release=promise}};
+}
+test('automatic polling defaults to five minutes and respects manual discovery',async()=>{
+ const f=clockFixture(),p=createPlugin(f.ctx);await p.initialize(config);await p.poll();assert.equal(f.count(),2);
+ f.advance(299999);assert.equal((await p.poll()).skipped,true);assert.equal(f.count(),2);
+ f.advance(1);await p.poll();assert.equal(f.count(),4);
+ f.advance(1000);await p.discover();assert.equal(f.count(),6);
+ f.advance(299999);assert.equal((await p.poll()).skipped,true);f.advance(1);await p.poll();assert.equal(f.count(),8);
+});
+test('hours and days, invalid settings and disable',async()=>{
+ const f=clockFixture(),p=createPlugin(f.ctx);await p.initialize({...config,automaticRefreshAmount:2,automaticRefreshUnit:'hours'});
+ await p.poll();f.advance(7199999);assert.equal((await p.poll()).skipped,true);f.advance(1);await p.poll();assert.equal(f.count(),4);
+ await p.configChanged({...config,automaticRefreshAmount:1,automaticRefreshUnit:'days'});
+ f.advance(86399999);assert.equal((await p.poll()).skipped,true);f.advance(1);await p.poll();assert.equal(f.count(),6);
+ for(const [amount,unit] of [[4,'minutes'],[0,'hours'],[1.5,'days'],[1,'seconds'],[366,'days']])await assert.rejects(p.configChanged({...config,automaticRefreshAmount:amount,automaticRefreshUnit:unit}));
+ await p.disable();f.advance(86400000);assert.equal((await p.poll()).skipped,true);assert.equal(f.count(),6);
+});
+test('failed attempts are throttled and manual/automatic requests do not overlap',async()=>{
+ const f=clockFixture(),p=createPlugin(f.ctx);await p.initialize(config);f.fail(true);await assert.rejects(p.poll());assert.equal(f.count(),2);
+ f.fail(false);f.advance(299999);assert.equal((await p.poll()).skipped,true);f.advance(1);
+ let unblock;f.block(new Promise(r=>{unblock=r}));const first=p.poll();assert.equal((await p.poll()).skipped,true);
+ const manual=p.discover();assert.equal(f.count(),4);unblock();await Promise.all([first,manual]);assert.equal(f.count(),4);
+});
+test('webhook still emits during the waiting interval',async()=>{
+ const f=clockFixture(),p=createPlugin(f.ctx);await p.initialize(config);await p.poll();
+ const raw=Buffer.from(JSON.stringify({events:[{org_id:'org-1',type:'ap_connected',device_id:'mac-1'}]}));
+ const sig=createHmac('sha256','test-key').update(raw).digest('hex');
+ assert.equal((await p.webhook({raw:raw.toString('base64'),headers:{'x-mist-signature-v2':sig}})).normalized,1);
+ assert.equal(f.events.at(-1).status,'online');assert.equal((await p.poll()).skipped,true);assert.equal(f.count(),2);
+});
