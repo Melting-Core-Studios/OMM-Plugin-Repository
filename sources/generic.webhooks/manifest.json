@@ -1,0 +1,120 @@
+{
+  "apiVersion": "open-map-monitor.plugin/v1",
+  "id": "generic.webhooks",
+  "name": "Webhooks",
+  "publisher": "Open Map Monitor Community",
+  "version": "1.0.0",
+  "transport": "webhook-v1",
+  "capabilities": [
+    "alerts",
+    "device-status"
+  ],
+  "description": "Configurable signed webhook receiver, custom JSON sender and opt-in relay with field mappings and delivery diagnostics. Requires a host with signed webhook egress support.",
+  "configFields": [
+    {
+      "key": "receiverEnabled",
+      "label": "Enable receiver",
+      "type": "boolean",
+      "required": false,
+      "help": "Receive signed custom envelopes; disabled by default."
+    },
+    {
+      "key": "receiverSecret",
+      "label": "Receiver signing secret",
+      "type": "password",
+      "required": false,
+      "help": "At least 32 characters. Generate from Webhook tools."
+    },
+    {
+      "key": "mapEvents",
+      "label": "Map received events to monitoring",
+      "type": "boolean",
+      "required": false,
+      "help": "Disabled by default. All events must pass the field mapping below."
+    },
+    {
+      "key": "eventsPath",
+      "label": "Event array field path",
+      "type": "text",
+      "required": false,
+      "help": "Default: data.events"
+    },
+    {
+      "key": "deviceIdPath",
+      "label": "Device ID field path",
+      "type": "text",
+      "required": false,
+      "help": "Default: deviceId, relative to each event."
+    },
+    {
+      "key": "statusPath",
+      "label": "Status field path",
+      "type": "text",
+      "required": false,
+      "help": "Default: status"
+    },
+    {
+      "key": "timestampPath",
+      "label": "Event timestamp field path",
+      "type": "text",
+      "required": false,
+      "help": "Default: timestamp (falls back to the signed envelope timestamp)."
+    },
+    {
+      "key": "statusMapJson",
+      "label": "Status translations (JSON object)",
+      "type": "text",
+      "required": false,
+      "help": "Example: {\"up\":\"online\",\"down\":\"offline\"}"
+    },
+    {
+      "key": "senderEnabled",
+      "label": "Enable sender",
+      "type": "boolean",
+      "required": false,
+      "help": "Sending is explicit or via opt-in relay; no periodic blanket sends."
+    },
+    {
+      "key": "destinationHost",
+      "label": "Approved destination hostname",
+      "type": "text",
+      "required": true,
+      "help": "Exact public DNS name. Receiver-only mode uses disabled.invalid; the updated host fills this automatically."
+    },
+    {
+      "key": "destinationUrl",
+      "label": "Full destination HTTPS URL",
+      "type": "password",
+      "required": false,
+      "help": "Encrypted: webhook URLs may contain credentials in their path or query."
+    },
+    {
+      "key": "senderSecret",
+      "label": "Sender signing secret",
+      "type": "password",
+      "required": false,
+      "help": "Must match the destination receiver secret. At least 32 characters."
+    },
+    {
+      "key": "bearerToken",
+      "label": "Destination bearer token (optional)",
+      "type": "password",
+      "required": false,
+      "help": "Sent only to the approved HTTPS destination."
+    },
+    {
+      "key": "payloadJson",
+      "label": "Custom outgoing data (JSON object)",
+      "type": "text",
+      "required": false,
+      "help": "Up to 2048 characters. Sent as data inside a signed envelope; do not put credentials here."
+    },
+    {
+      "key": "relayReceived",
+      "label": "Relay received webhooks",
+      "type": "boolean",
+      "required": false,
+      "help": "Requires sender and receiver; forwards only to the saved destination. Limited to 3 hops."
+    }
+  ]
+}

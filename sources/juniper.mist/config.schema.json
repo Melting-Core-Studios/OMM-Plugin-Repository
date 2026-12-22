@@ -27,6 +27,10 @@
         "days"
       ],
       "default": "minutes"
+    },
+    "disableWebhooks": {
+      "type": "boolean",
+      "default": false
     }
   },
   "additionalProperties": false,

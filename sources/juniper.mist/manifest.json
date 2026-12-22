@@ -3,7 +3,7 @@
   "id": "juniper.mist",
   "name": "Juniper Mist",
   "publisher": "Open Map Monitor Community",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "transport": "webhook-v1",
   "capabilities": [
     "alerts",
@@ -12,7 +12,7 @@
     "addresses",
     "coordinates"
   ],
-  "description": "Mist org inventory, device connectivity, site address discovery and signed HMAC webhook receiver.",
+  "description": "Mist inventory, configurable recovery refresh and signed device webhooks with identity matching and receive diagnostics.",
   "configFields": [
     {
       "key": "host",
@@ -51,6 +51,13 @@
       "type": "text",
       "required": false,
       "help": "minutes, hours or days (default: minutes). Longer intervals can exceed telemetry freshness limits."
+    },
+    {
+      "key": "disableWebhooks",
+      "label": "Disable incoming Mist webhooks",
+      "type": "boolean",
+      "required": false,
+      "help": "Default false. A configured signing secret enables verified webhooks; use the Webhook panel to enable/disable."
     }
   ]
 }

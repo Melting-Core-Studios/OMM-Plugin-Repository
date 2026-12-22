@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "properties": {
+    "receiverEnabled": {
+      "type": "boolean"
+    },
+    "receiverSecret": {
+      "type": "string"
+    },
+    "mapEvents": {
+      "type": "boolean"
+    },
+    "eventsPath": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "deviceIdPath": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusPath": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "timestampPath": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusMapJson": {
+      "type": "string"
+    },
+    "senderEnabled": {
+      "type": "boolean"
+    },
+    "destinationHost": {
+      "type": "string"
+    },
+    "destinationUrl": {
+      "type": "string"
+    },
+    "senderSecret": {
+      "type": "string"
+    },
+    "bearerToken": {
+      "type": "string"
+    },
+    "payloadJson": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "relayReceived": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
