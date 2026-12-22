@@ -3,7 +3,7 @@
   "id": "juniper.mist",
   "name": "Juniper Mist",
   "publisher": "Open Map Monitor Community",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "transport": "webhook-v1",
   "capabilities": [
     "alerts",
@@ -51,6 +51,12 @@
       "type": "text",
       "required": false,
       "help": "minutes, hours or days (default: minutes). Longer intervals can exceed telemetry freshness limits."
+    },
+    {
+      "key": "disableWebhooks",
+      "type": "boolean",
+      "label": "Disable incoming webhooks",
+      "required": false
     }
   ]
 }

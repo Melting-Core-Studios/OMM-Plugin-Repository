@@ -21,7 +21,7 @@ export async function brokerFetch(input,allowlist){
  if(payload?.length>256*1024)reject('Plugin request body too large');
  const allowedHeaders={};for(const [k,v] of Object.entries(headers)){if(!['authorization','accept','content-type','x-api-key','x-cisco-meraki-api-key'].includes(k.toLowerCase())||typeof v!=='string'||v.length>4096)reject('Forbidden vendor request header');allowedHeaders[k]=v;}
  return new Promise((resolve,rejectPromise)=>{
-  const req=https.request(target,{method,headers:{...allowedHeaders,...payload?{'Content-Length':payload.length}:{}},timeout:15000,lookup:(_host,_opts,callback)=>callback(null,address.address,address.family)},res=>{
+  const req=https.request(target,{method,headers:{...allowedHeaders,...payload?{'Content-Length':payload.length}:{}},timeout:15000,lookup:(_host,opts,callback)=>opts?.all?callback(null,[{address:address.address,family:address.family}]):callback(null,address.address,address.family)},res=>{
    if(res.statusCode>=300&&res.statusCode<400){res.resume();return rejectPromise(new Error('Vendor redirects are not followed'));}
    let chunks=[],length=0;res.on('data',c=>{length+=c.length;if(length>1024*1024){req.destroy(new Error('Vendor response too large'));return;}chunks.push(c);});res.on('end',()=>resolve({status:res.statusCode,body:Buffer.concat(chunks).toString('utf8'),headers:{'content-type':res.headers['content-type']||''}}));
   });req.on('timeout',()=>req.destroy(new Error('Vendor request timed out')));req.on('error',rejectPromise);if(payload)req.write(payload);req.end();
