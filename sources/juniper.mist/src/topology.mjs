@@ -50,14 +50,14 @@ export function signedEvents(message,orgId,now){
  for(const e of items){
   if(!e||text(e.org_id).toLowerCase()!==text(orgId).toLowerCase())continue;
   const type=text(e.type||e.event||e.event_type).toLowerCase().replace(/[ -]/g,'_');
-  const match=/^(?:ap|gateway|switch|device|wan_edge|mxedge)_(disconnected|connected|reconnected|offline|online|up|down)$/.exec(type);
+  const match=/^(?:ap|gw|gateway|sw|switch|device|wan_edge|mxedge)_(disconnected|connected|reconnected|offline|online|up|down)$/.exec(type);
   const status=match?connection({status:match[1]==='reconnected'?'connected':match[1]}):['device-updowns','device-events'].includes(topic)?
    connection({connected:e.connected,is_connected:e.is_connected,conn_status:e.connection_status??e.conn_status}):'unknown';
   if(status==='unknown')continue;
   const rawTime=e.timestamp??e.time??e.ts??now;
   const t=Number.isFinite(Number(rawTime))?Number(rawTime)*(Number(rawTime)<1e12?1000:1):Date.parse(rawTime);
   if(!Number.isFinite(t)||t>Date.parse(now)+60000||t<Date.parse(now)-7*86400000)continue;
-  const ids=[e.device_id,e.device_mac,e.mac,e.ap_mac,e.switch_mac,e.gateway_mac];
+  const ids=[e.device_id,e.device_mac,e.mac,e.ap_mac,e.switch_mac,e.gateway_mac,e.ap,e.sw,e.switch,e.gw,e.gateway,e.mxedge];
   for(const key of ['macs','aps','switches','gateways'])if(Array.isArray(e[key]))ids.push(...e[key]);
   for(const id of new Set(ids.map(text).filter(Boolean))){
    if(events.length>=5000)throw Error('Mist event limit reached');

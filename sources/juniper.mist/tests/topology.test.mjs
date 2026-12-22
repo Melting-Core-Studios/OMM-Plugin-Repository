@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHmac} from 'node:crypto';
 import {createPlugin} from '../src/index.mjs';
+import {signedEvents} from '../src/topology.mjs';
 import {openAdapter} from '../../../host/juniper.mist.mjs';
 const keys=JSON.parse(readFileSync(new URL('../../../keys/trusted-keys.json',import.meta.url)));
 const config={host:'api.eu.mist.com',orgId:'test-org',apiToken:'synthetic',webhookSecret:'test-only'};
@@ -37,3 +38,13 @@ for(const kind of ['signed release','source']){
  });
 }
 test('missing publisher trust stops plugin loading',async()=>{await assert.rejects(openAdapter(config,{keys:{}}),/untrusted/);});
+
+test('official AP, SW and GW up/down names and scalar identifiers; restarts alone are informational',()=>{
+ const org_id='test-org',site_id='test-site',timestamp=Date.now()/1000,now=new Date().toISOString();
+ const payload=events=>({topic:'device-updowns',events:events.map(event=>({...event,org_id,site_id,timestamp}))});
+ const paired=signedEvents(payload([{type:'AP_RESTARTED',ap:'00000000aabb',reason:'unknown'},{type:'AP_CONNECTED',ap:'00000000aabb'}]),org_id,now);
+ assert.deepEqual(paired.map(e=>[e.deviceId,e.status]),[['00000000aabb','online']]);
+ assert.equal(signedEvents(payload([{type:'AP_RESTARTED',ap:'00000000aabb',reason:'power_cycle'}]),org_id,now).length,0);
+ const events=[{type:'AP_DISCONNECTED',ap:'00000000aabb'},{type:'SW_DISCONNECTED',sw:'00000000aacc'},{type:'GW_CONNECTED',gw:'00000000aadd'},{type:'SW_CONNECTED',switch:'00000000aaee'},{type:'GW_DISCONNECTED',gateway:'00000000aaff'}];
+ assert.deepEqual(signedEvents(payload(events),org_id,now).map(e=>[e.deviceId,e.status]),[['00000000aabb','offline'],['00000000aacc','offline'],['00000000aadd','online'],['00000000aaee','online'],['00000000aaff','offline']]);
+});

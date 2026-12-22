@@ -71,3 +71,5 @@ Consult `keys/PUBLISHING.md` for publisher key rotation and deployment ordering.
 These adapters use `open-map-monitor.plugin/v1` and require a compatible Open Map Monitor plugin engine. The contained tests use documented, simulated vendor responses. They do **not** constitute certification against a live vendor account, local hardware, production Azure deployment or the monitoring screen. Confirm status mappings, API rate limits, alert recoveries and branch associations before relying on any adapter for production incidents.
 
 This catalogue contains community integrations. The vendors do not endorse or maintain these packages.
+
+The trusted Mist host companion normalizes the documented abbreviated AP, SW and GW connectivity transitions after the immutable signed package has verified the delivery. Restart reports alone are informational. Applications using the pinned host companion must update their submodule to pick up host normalization changes; published signed archive bytes and trust keys are not modified by these host fixes.
