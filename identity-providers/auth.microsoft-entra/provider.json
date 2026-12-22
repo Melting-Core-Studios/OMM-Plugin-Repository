@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.microsoft-entra",
+  "name": "Microsoft Entra ID",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "tenant-uuid",
+    "template": "https://login.microsoftonline.com/{tenantId}/v2.0"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}
