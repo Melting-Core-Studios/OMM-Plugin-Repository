@@ -2,8 +2,14 @@
  * endpoints or permission grants. Both applications use the same contract. */
 export const ADDONS=Object.freeze([
  Object.freeze({id:'appearance.icon-packs',name:'Icon Packs',category:'Appearance',description:'Give locations a consistent map marker style. Choose from infrastructure pictograms or geometric shapes.'}),
- Object.freeze({id:'reports.location-export',name:'Location Status Export',category:'Reporting',description:'Download a spreadsheet-ready CSV of the current location statuses and device totals.'}),
- Object.freeze({id:'reports.incident-summary',name:'Incident Summary',category:'Reporting',description:'Generate a plain-text handover of active critical and degraded locations, ready to copy into a ticket or message.'})
+ Object.freeze({id:'reports.location-export',name:'Location Status Export',category:'Reporting',description:'Download a spreadsheet-ready CSV of the current location statuses and device totals.',report:'Export CSV'}),
+ Object.freeze({id:'reports.incident-summary',name:'Incident Summary',category:'Reporting',description:'Generate a plain-text handover of active critical and degraded locations, ready to copy into a ticket or message.',report:'Generate summary'}),
+ Object.freeze({id:'operations.maintenance',name:'Maintenance Windows',category:'Operations',description:'Schedule warning suppression for individual locations. Monitoring continues and warnings resume automatically at the end.'}),
+ Object.freeze({id:'operations.audible-alerts',name:'Audible Alerts',category:'Operations',description:'Play a short sound for new critical incidents after enabling sound on a map or display. No repeating alarm loops.'}),
+ Object.freeze({id:'reports.incident-history',name:'Incident History',category:'Reporting',description:'Record real location status intervals and export the historical timeline, including recoveries and monitoring gaps.',report:'Export history'}),
+ Object.freeze({id:'reports.availability',name:'Availability & SLA',category:'Reporting',description:'Measure observed availability and operational time per location with configurable reporting periods and targets.',report:'Export SLA report'}),
+ Object.freeze({id:'reports.location-audit',name:'Location Inventory Audit',category:'Reporting',description:'Find locations with missing coordinates, missing devices or unknown monitoring status.',report:'Export audit'}),
+ Object.freeze({id:'reports.geojson',name:'GeoJSON Export',category:'Reporting',description:'Export mapped locations and their status as geographic point features for GIS and other map tools.',report:'Export GeoJSON'})
 ]);
 export const ICON_PACKS=Object.freeze([
  Object.freeze({id:'infrastructure',name:'Infrastructure',description:'Buildings, farms, warehouses and network sites'}),
@@ -12,13 +18,19 @@ export const ICON_PACKS=Object.freeze([
 const lookup=id=>ADDONS.find(p=>p.id===id);
 const iconId='appearance.icon-packs';
 const packIds=new Set(ICON_PACKS.map(p=>p.id));
+export const SLA_DAYS=Object.freeze([7,30,90]);
+export const SLA_TARGETS=Object.freeze([95,99,99.5,99.9,99.95,99.99]);
+export const REPORT_IDS=Object.freeze(ADDONS.filter(addon=>addon.report).map(addon=>addon.id));
+const availabilityId='reports.availability';
+const defaultsFor=id=>id===iconId?{pack:'infrastructure'}:id===availabilityId?{days:30,target:99.9}:{};
+const settingsFor=(id,entry)=>id===iconId?{pack:packIds.has(entry.pack)?entry.pack:'infrastructure'}:id===availabilityId?{days:SLA_DAYS.includes(entry.days)?entry.days:30,target:SLA_TARGETS.includes(entry.target)?entry.target:99.9}:{};
 export function normalizeAddons(value){
  const result={};
  if(!value||typeof value!=='object'||Array.isArray(value))return result;
  for(const {id} of ADDONS){
   const entry=Object.hasOwn(value,id)?value[id]:null;
   if(!entry||typeof entry!=='object'||Array.isArray(entry)||typeof entry.enabled!=='boolean')continue;
-  result[id]={enabled:entry.enabled,...(id===iconId?{pack:packIds.has(entry.pack)?entry.pack:'infrastructure'}:{})};
+  result[id]={enabled:entry.enabled,...settingsFor(id,entry)};
  }
  return result;
 }
@@ -27,15 +39,17 @@ export function updateAddon(value,id,input){
  const next=normalizeAddons(value),old=next[id];
  if(input.action==='install'){
   if(old)return next;
-  next[id]={enabled:true,...(id===iconId?{pack:'infrastructure'}:{})};
+  next[id]={enabled:true,...defaultsFor(id)};
  }else if(input.action==='remove'){
   delete next[id];
  }else if(input.action==='enable'||input.action==='disable'){
   if(!old)throw Error('Install the extension first');
   next[id]={...old,enabled:input.action==='enable'};
  }else if(input.action==='configure'){
-  if(!old||id!==iconId||!packIds.has(input.pack))throw Error('Invalid icon pack');
-  next[id]={...old,pack:input.pack};
+  if(!old)throw Error('Install the extension first');
+  if(id===iconId&&packIds.has(input.pack))next[id]={...old,pack:input.pack};
+  else if(id===availabilityId&&SLA_DAYS.includes(input.days)&&SLA_TARGETS.includes(input.target))next[id]={...old,days:input.days,target:input.target};
+  else throw Error('Invalid plugin configuration');
  }else throw Error('Invalid extension action');
  return next;
 }
@@ -72,14 +86,14 @@ export function iconPackPath(value,branch){
  return (Object.hasOwn(paths,pack)?paths[pack]:paths.infrastructure)[kind(branch)];
 }
 const labels={offline:'Critical',degraded:'Degraded',online:'Operational',unknown:'Unknown',suppressed:'Suppressed'};
-function status(b){
+export function realLocationStatus(b){
  if(b?.warningSuppressed||b?.status==='suppressed')return 'suppressed';
  const status=b?.testOverride?(b.liveStatus||b.underlyingStatus):b?.status;
  return Object.hasOwn(labels,status)?status:'unknown';
 }
 function count(value){return Number.isSafeInteger(value)&&value>=0?value:0;}
 function field(value){return String(value??'').replace(/[\r\n\t]/g,' ').replace(/[\u0000-\u001f\u007f]/g,'').trim();}
-function csvCell(value){
+export function csvCell(value){
  let text=field(value);
  // CSV formula injection: spreadsheets may evaluate these leading characters.
  if(/^[=+\-@＝＋－＠]/u.test(text))text="'"+text;
@@ -88,14 +102,25 @@ function csvCell(value){
 const name=b=>field(b?.name)||'Unnamed location';
 const sorted=(branches)=>[...branches].sort((a,b)=>name(a).localeCompare(name(b),'en')||String(a.id).localeCompare(String(b.id)));
 export function addonReport(value,id,branches,now=new Date()){
- if(!activeAddon(value,id)||!['reports.location-export','reports.incident-summary'].includes(id))throw Error('Enable the report extension first');
+ if(!activeAddon(value,id)||!REPORT_IDS.includes(id))throw Error('Enable the report extension first');
  const stamp=new Date(now).toISOString();
+ const mapped=b=>Number.isFinite(b.mapLat)&&Number.isFinite(b.mapLng)&&Math.abs(b.mapLat)<=90&&Math.abs(b.mapLng)<=180&&(b.mapLat!==0||b.mapLng!==0);
+ if(id==='reports.geojson'){
+  const features=sorted(branches.filter(mapped)).map(b=>({type:'Feature',id:String(b.id),geometry:{type:'Point',coordinates:[b.mapLng,b.mapLat]},properties:{name:name(b),category:field(b.siteType?.name||b.category),status:realLocationStatus(b),devices:count(b.counts?.total),offlineDevices:count(b.counts?.offline)}}));
+  return {filename:'location-map-'+stamp.slice(0,10)+'.geojson',mime:'application/geo+json',text:JSON.stringify({type:'FeatureCollection',features},null,2)+'\n'};
+ }
+ if(id==='reports.location-audit'){
+  const rows=[['Location','Category','Missing coordinates','No monitored devices','Unknown status','Current status']];
+  for(const b of sorted(branches))if(!mapped(b)||!count(b.counts?.total)||realLocationStatus(b)==='unknown')rows.push([name(b),b.siteType?.name||b.category||'',!mapped(b)?'Yes':'No',!count(b.counts?.total)?'Yes':'No',realLocationStatus(b)==='unknown'?'Yes':'No',labels[realLocationStatus(b)]]);
+  return {filename:'location-audit-'+stamp.slice(0,10)+'.csv',mime:'text/csv;charset=utf-8',text:'\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'};
+ }
+ if(!['reports.location-export','reports.incident-summary'].includes(id))throw Error('History report requires the operations recorder');
  if(id==='reports.location-export'){
   const rows=[['Location','Category','Status','Underlying status','Monitored devices','Offline devices','Mapped','Snapshot UTC']];
-  for(const b of sorted(branches))rows.push([name(b),b.siteType?.name||b.category||'',labels[status(b)],status(b)==='suppressed'?labels[b.underlyingStatus]||'Unknown':'',count(b.counts?.total),count(b.counts?.offline),Number.isFinite(b.mapLat)&&Number.isFinite(b.mapLng)?'Yes':'No',stamp]);
+  for(const b of sorted(branches))rows.push([name(b),b.siteType?.name||b.category||'',labels[realLocationStatus(b)],realLocationStatus(b)==='suppressed'?labels[b.underlyingStatus]||'Unknown':'',count(b.counts?.total),count(b.counts?.offline),Number.isFinite(b.mapLat)&&Number.isFinite(b.mapLng)?'Yes':'No',stamp]);
   return {filename:'location-status-'+stamp.slice(0,10)+'.csv',mime:'text/csv;charset=utf-8',text:'\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'};
  }
- const groups=['offline','degraded'].map(key=>({key,sites:sorted(branches.filter(b=>status(b)===key))}));
+ const groups=['offline','degraded'].map(key=>({key,sites:sorted(branches.filter(b=>realLocationStatus(b)===key))}));
  const lines=['Incident summary — '+stamp,...groups.map(g=>labels[g.key]+': '+g.sites.length), ''];
  for(const group of groups)if(group.sites.length){
   lines.push(labels[group.key].toUpperCase());
@@ -103,7 +128,7 @@ export function addonReport(value,id,branches,now=new Date()){
   lines.push('');
  }
  if(!groups.some(group=>group.sites.length))lines.push('No active critical or degraded locations.');
- const unknown=branches.filter(b=>status(b)==='unknown').length,suppressed=branches.filter(b=>status(b)==='suppressed').length;
+ const unknown=branches.filter(b=>realLocationStatus(b)==='unknown').length,suppressed=branches.filter(b=>realLocationStatus(b)==='suppressed').length;
  lines.push('',unknown+' unknown; '+suppressed+' warning-suppressed (not included as active incidents).');
  return {filename:'incident-summary-'+stamp.slice(0,10)+'.txt',mime:'text/plain;charset=utf-8',text:lines.join('\n')+'\n'};
 }
