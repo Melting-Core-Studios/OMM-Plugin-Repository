@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import {IDENTITY_PLUGINS} from '../identity-providers/catalog.mjs';
 
 const root = new URL('../identity-providers/', import.meta.url);
 function read(id) {
@@ -11,6 +12,7 @@ test('identity provider descriptors are declarative, uniquely named and credenti
   const ids = readdirSync(root, {withFileTypes:true}).filter(x => x.isDirectory()).map(x => x.name).sort();
   assert.ok(ids.includes('auth.google'));
   assert.ok(ids.includes('auth.microsoft-entra'));
+  assert.deepEqual(ids,IDENTITY_PLUGINS.map(p=>p.id).sort());
   for (const id of ids) {
     const p = read(id);
     assert.deepEqual(Object.keys(p).sort(), ['id','issuer','name','protocol','schema','scopes']);
@@ -21,8 +23,8 @@ test('identity provider descriptors are declarative, uniquely named and credenti
     assert.ok(p.name.trim());
     assert.equal(p.protocol, 'oidc');
     assert.deepEqual(p.scopes, ['openid','profile','email']);
-    assert.ok(['fixed','tenant-uuid'].includes(p.issuer.mode));
-    const key = p.issuer.mode === 'fixed' ? 'url' : 'template';
+    assert.ok(['fixed','tenant-uuid','configured'].includes(p.issuer.mode));
+    const key = p.issuer.mode === 'fixed' ? 'url' : p.issuer.mode === 'tenant-uuid' ? 'template' : 'hint';
     assert.deepEqual(Object.keys(p.issuer).sort(), ['mode',key].sort());
     assert.equal(typeof p.issuer[key], 'string');
     const url = new URL(p.issuer[key].replace('{tenantId}', 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'));

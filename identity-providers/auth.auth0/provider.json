@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.auth0",
+  "name": "Auth0",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-tenant.auth0.com/"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

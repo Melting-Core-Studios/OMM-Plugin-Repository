@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.onelogin",
+  "name": "OneLogin",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-org.onelogin.com/oidc/2"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.oracle",
+  "name": "Oracle IAM",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-identity-domain.example.com"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

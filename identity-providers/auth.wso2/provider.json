@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.wso2",
+  "name": "WSO2 Identity Server",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://identity.example.com/oauth2/token"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.jumpcloud",
+  "name": "JumpCloud",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "fixed",
+    "url": "https://oauth.id.jumpcloud.com"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

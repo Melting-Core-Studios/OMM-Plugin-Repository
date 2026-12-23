@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.cognito",
+  "name": "Amazon Cognito",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://cognito-idp.region.amazonaws.com/user-pool-id"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

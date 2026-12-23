@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.zitadel",
+  "name": "ZITADEL",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-instance.zitadel.cloud"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

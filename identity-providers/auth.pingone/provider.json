@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.pingone",
+  "name": "PingOne",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://auth.pingone.com/environment-id/as"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.salesforce",
+  "name": "Salesforce",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-domain.my.salesforce.com"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.okta",
+  "name": "Okta",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-org.okta.com/oauth2/default"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

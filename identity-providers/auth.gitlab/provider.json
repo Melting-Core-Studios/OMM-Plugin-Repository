@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.gitlab",
+  "name": "GitLab",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://gitlab.com"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

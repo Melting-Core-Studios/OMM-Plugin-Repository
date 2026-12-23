@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.ibm-verify",
+  "name": "IBM Verify",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://your-tenant.verify.ibm.com/oauth2"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

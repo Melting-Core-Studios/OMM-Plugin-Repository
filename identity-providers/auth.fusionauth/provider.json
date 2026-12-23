@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.fusionauth",
+  "name": "FusionAuth",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://identity.example.com"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

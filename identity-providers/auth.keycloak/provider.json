@@ -1,0 +1,15 @@
+{
+  "schema": "open-map-monitor.identity-provider/v1",
+  "id": "auth.keycloak",
+  "name": "Keycloak",
+  "protocol": "oidc",
+  "issuer": {
+    "mode": "configured",
+    "hint": "https://identity.example.com/realms/your-realm"
+  },
+  "scopes": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}
