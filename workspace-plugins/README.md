@@ -9,3 +9,7 @@ Optional host-bundled extensions share the [workspace catalogue](catalog.mjs) be
 The application owns the UI, data, authorization and installation state. Only administrators may generate reports or modify plugins; read-only displays receive only the non-secret visual configuration. No external API or worker is needed. The signed executable monitoring catalogue remains separate and unchanged.
 
 The catalogue now also contains optional Operations and historical Reporting extensions. See [the operations guide](operations-guide.md). The reference modules here are reviewed, host-integrated source, not remotely executable packages.
+
+## Plugin store
+
+The hosts share the [store](plugin-store.mjs), [details view](plugin-details.mjs), [stylesheet](plugin-store.css) and [provider artwork](PLUGIN-ARTWORK.md). The store combines the built-in categories with adapters supplied by each host. Available and installed entries use the same cards. Installation, credentials and authorization stay with the host API. Brand images load on demand from the application. Unknown or custom plugins use initials, and manifests cannot specify image URLs.

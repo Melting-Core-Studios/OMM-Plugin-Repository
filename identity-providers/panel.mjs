@@ -7,7 +7,7 @@ function field(label,tag,value,config={}){
  const outer=node('label',label,'identity-field');const input=node(tag);Object.assign(input,config);input.value=value??'';outer.append(input);return {outer,input};
 }
 const lines=value=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-export function mountIdentityProviders(container,request,{mode:initialMode='installed',onCount=()=>{}}={}){
+export function mountIdentityProviders(container,request,{mode:initialMode='installed',onCount=()=>{},providerId}={}){
  let mode=initialMode;
  let model=null,disposed=false,busy=false,opened=null,feedback='';
  const body=node('div','','identity-provider-list'),message=node('p','','identity-feedback');
@@ -39,8 +39,9 @@ export function mountIdentityProviders(container,request,{mode:initialMode='inst
   const refresh=button('Refresh identity requests',reload);refresh.dataset.installedOnly='';body.append(refresh);
   if(model.callback){const callback=field('Redirect URI to register','input',model.callback,{readOnly:true});callback.outer.dataset.installedOnly='';body.append(callback.outer);}
   for(const provider of IDENTITY_PLUGINS){
+   if(providerId&&provider.id!==providerId)continue;
    const record=model.plugins?.[provider.id];
-   const card=node('details','','identity-provider-card');card.open=!record||opened===provider.id;card.dataset.pluginId=provider.id;card.dataset.configSection=provider.name;card.dataset.configKeywords="Authentication SSO "+(provider.hint||"");card.dataset.installed=String(!!record);
+   const card=node('details','','identity-provider-card');card.open=!!providerId||!record||opened===provider.id;card.dataset.pluginId=provider.id;card.dataset.configSection=provider.name;card.dataset.configKeywords="Authentication SSO "+(provider.hint||"");card.dataset.installed=String(!!record);
    const summary=node('summary');const title=node('span');title.append(node('strong',provider.name),node('small',record?(record.enabled?'Enabled':record.configured?'Configured · Disabled':'Installed · Setup required'):'Not installed'));summary.append(title,node('span','⌄','identity-chevron'));card.append(summary);
    card.ontoggle=()=>{if(card.open)opened=provider.id;};
    const content=node('div','','identity-provider-body');card.append(content);

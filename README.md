@@ -1,26 +1,77 @@
-# Open Map Monitor — plugin catalogue
+# Open Map Monitor plugin store
 
-Install monitoring integrations for **Open Map Monitor** from the application's **Plugins** menu. Each plugin is a standalone, signed ZIP that contains its executable adapter code and setup instructions. Images and vendor logos are not included.
+Browse monitoring adapters below. Choose a card to open its setup guide. In a compatible host, go to **Plugins → Available plugins** to install an adapter. Use **Installed plugins → Manage** to configure it.
 
-## Available integrations
+[Icon packs, reports and operations](workspace-plugins/README.md) · [Notifications](notification-plugins/README.md) · [Sign-in providers](identity-providers/README.md) · [Artwork sources](workspace-plugins/PLUGIN-ARTWORK.md)
 
-| Integration | Data source | What it monitors |
-| --- | --- | --- |
-| Juniper Mist | Juniper Mist API and signed webhook | Organization/site inventory, devices, outages and recoveries |
-| Cisco Meraki | Meraki Dashboard API | Networks, devices, connectivity and known physical addresses |
-| Ubiquiti UniFi Site Manager | Official UniFi cloud API | Devices, site inventory, status and available coordinates |
-| Prometheus Alertmanager | Authenticated Alertmanager webhook | Firing alerts, resolved alerts and device status |
-| Zabbix Alert Webhook | Custom Zabbix media type | Host trigger problems, recoveries and severity |
-| Signed JSON Webhook | HMAC-SHA256 JSON webhook | Generic normalized monitoring observations |
-| Synthetic Reference Monitor | Offline test adapter | Installation and rollback testing; **not for production monitoring** |
+## Monitoring adapters
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="sources/juniper.mist/README.md"><img src="workspace-plugins/artwork/juniper.mist.svg" width="64" height="64" alt=""><br><strong>Juniper Mist</strong></a><br>
+Discover sites and devices and receive signed connectivity events.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/fortinet.fortigate/README.md"><img src="workspace-plugins/artwork/fortinet.svg" width="64" height="64" alt=""><br><strong>Fortinet FortiGate</strong></a><br>
+Check FortiOS reachability and interface health.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/fortinet.fortimanager/README.md"><img src="workspace-plugins/artwork/fortinet.svg" width="64" height="64" alt=""><br><strong>Fortinet FortiManager</strong></a><br>
+Track inventory and connection state for managed devices.
+</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="sources/cisco.meraki/README.md"><img src="workspace-plugins/artwork/cisco.meraki.svg" width="64" height="64" alt=""><br><strong>Cisco Meraki</strong></a><br>
+Poll network and device status in Meraki Dashboard.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/extreme.cloudiq/README.md"><img src="workspace-plugins/artwork/extreme.cloudiq.svg" width="64" height="64" alt=""><br><strong>ExtremeCloud IQ</strong></a><br>
+Discover site addresses and monitor device status.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/ubiquiti.unifi/README.md"><img src="workspace-plugins/artwork/ubiquiti.unifi.svg" width="64" height="64" alt=""><br><strong>UniFi Site Manager</strong></a><br>
+Follow cloud site inventory and device connectivity.
+</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="sources/mikrotik.routeros/README.md"><img src="workspace-plugins/artwork/mikrotik.routeros.svg" width="64" height="64" alt=""><br><strong>MikroTik RouterOS</strong></a><br>
+Monitor a RouterOS v7 router through its HTTPS API.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/librenms.devices/README.md"><img src="workspace-plugins/artwork/librenms.devices.svg" width="64" height="64" alt=""><br><strong>LibreNMS</strong></a><br>
+Import device connectivity and location information.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/prometheus.alertmanager/README.md"><img src="workspace-plugins/artwork/prometheus.alertmanager.svg" width="64" height="64" alt=""><br><strong>Prometheus Alertmanager</strong></a><br>
+Receive firing and resolved alerts via webhook.
+</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="sources/zabbix.webhook/README.md"><img src="workspace-plugins/artwork/zabbix.webhook.svg" width="64" height="64" alt=""><br><strong>Zabbix Alert Webhook</strong></a><br>
+Track host problems, recoveries and severity.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/generic.signed-webhook/README.md"><img src="workspace-plugins/artwork/generic.signed-webhook.svg" width="64" height="64" alt=""><br><strong>Signed JSON Webhook</strong></a><br>
+Connect a custom monitoring source with signed events.
+</td>
+<td width="33%" align="center" valign="top">
+<a href="sources/example.synthetic/README.md"><img src="workspace-plugins/artwork/example.synthetic.svg" width="64" height="64" alt=""><br><strong>Synthetic Reference Monitor</strong></a><br>
+Test installation and rollback offline. For development only.
+</td>
+</tr>
+</table>
 
 Vendor authentication details and configuration are available in the respective `sources/<plugin-id>/README.md` files. API-based plugins may require an account subscription, appropriate permissions or compatible device firmware. Integrations not providing verified addresses can still be linked to branches manually.
 
 ## Installing a plugin
 
-1. Sign in to Open Map Monitor as an administrator and open **Plugins**.
+1. Sign in to a host that supports signed adapters as an administrator and open **Plugins → Available plugins**.
 2. Choose a plugin and select **Install**. The server downloads and verifies its signed package.
-3. Open **Backoffice → Plugin settings → [Plugin name]** and configure the required credentials or webhook secret. Credentials are retained server-side; they are not delivered to the browser as plaintext.
+3. Open **Installed plugins → Manage → Plugin settings** and configure the required credentials or webhook secret. The server keeps saved credentials private.
 4. Enable the plugin and run discovery/connection diagnostics, then map any unmatched devices to branches.
 5. Monitor plugin health and update availability from **Plugins**. You can disable, update, roll back or uninstall an adapter without removing unrelated branch data.
 

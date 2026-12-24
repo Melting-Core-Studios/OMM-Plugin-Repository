@@ -4,13 +4,13 @@ const button=(text,action,primary=false)=>{const b=el('button',text,primary?'btn
 const label=(text,control)=>{const l=el('label',text,'input-label');l.append(control);return l;};
 const date=at=>new Date(at).toLocaleString();
 const endpoint='/plugins/notifications';
-export function mountNotificationPanel(root,api,{mode:initialMode='installed',onCount=()=>{}}={}){
+export function mountNotificationPanel(root,api,{mode:initialMode='installed',onCount=()=>{},providerId}={}){
  let mode=initialMode;
  let disposed=false,loaded=false;
  const entries=new Map();
  const toolbar=el('div','','notification-toolbar'),search=el('input'),status=el('p','','notification-message'),list=el('div','','notification-list');
  search.type='search';search.placeholder='Find a notification service…';search.setAttribute('aria-label','Find a notification service');search.autocomplete='off';
- const refresh=button('Refresh delivery status',()=>void load());toolbar.append(search,refresh);status.setAttribute('role','status');
+ const refresh=button('Refresh delivery status',()=>void load());if(!providerId)toolbar.append(search);toolbar.append(refresh);status.setAttribute('role','status');
  root.replaceChildren(toolbar,status,list);
  function filter(){
   root.dataset.pluginMode=mode;
@@ -39,7 +39,7 @@ export function mountNotificationPanel(root,api,{mode:initialMode='installed',on
  function paint(entry,record){
   entry.record=record;entry.card.dataset.installed=String(!!record.installed);entry.body.replaceChildren();entry.stats=entry.log=null;entry.dirty=false;entry.controls=[];
   const {provider,body}=entry;
-  body.append(el('p',provider.description));
+  if(!providerId)body.append(el('p',provider.description));
   if(!record.installed){entry.card.open=true;body.append(button('Install',()=>void act(entry,{action:'install'}),true));diagnostics(entry,record);return;}
   const help=el('p',provider.help,'notification-help');body.append(help);
   if(provider.docs){const link=el('a','Provider setup documentation');link.href=provider.docs;link.target='_blank';link.rel='noopener noreferrer';help.append(' ',link);}
@@ -90,7 +90,7 @@ export function mountNotificationPanel(root,api,{mode:initialMode='installed',on
  function create(provider,record){
   const card=el('details','','notification-provider-card'),summary=el('summary'),header=el('span','','notification-provider-title'),title=el('strong',provider.name),summaryState=el('small'),chevron=el('span','','settings-chevron'),body=el('div','','notification-provider-body');
   header.append(title,summaryState);summary.append(header,chevron);card.append(summary,body);list.append(card);
-  card.dataset.pluginId=provider.id;card.dataset.configSection=provider.name;card.dataset.configKeywords="Notifications "+provider.description;const entry={provider,card,body,summaryState,search:(provider.name+' '+provider.description+' '+provider.help+' '+provider.fields.map(f=>f.label).join(' ')).toLowerCase(),busy:false};entries.set(provider.id,entry);paint(entry,record);
+  card.open=!!providerId;card.dataset.pluginId=provider.id;card.dataset.configSection=provider.name;card.dataset.configKeywords="Notifications "+provider.description;const entry={provider,card,body,summaryState,search:(provider.name+' '+provider.description+' '+provider.help+' '+provider.fields.map(f=>f.label).join(' ')).toLowerCase(),busy:false};entries.set(provider.id,entry);paint(entry,record);
  }
  async function act(entry,input){
   if(disposed||entry.busy)return;entry.busy=true;
@@ -109,7 +109,7 @@ export function mountNotificationPanel(root,api,{mode:initialMode='installed',on
   if(disposed||[...entries.values()].some(e=>e.busy))return;refresh.disabled=true;
   try{
    const data=await api(endpoint);if(disposed)return;
-   if(!loaded){for(const provider of NOTIFICATION_PLUGINS)create(provider,data.plugins[provider.id]);loaded=true;}
+   if(!loaded){for(const provider of NOTIFICATION_PLUGINS)if(!providerId||providerId===provider.id)create(provider,data.plugins[provider.id]);loaded=true;}
    else for(const [id,entry] of entries){
     const value=data.plugins[id];
     if(entry.dirty){diagnostics(entry,value);continue;}
