@@ -1,3 +1,4 @@
+import {diagnosticResults} from '../workspace-plugins/diagnostics.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
@@ -73,4 +74,67 @@ test('audio is opt-in, plays only once for new genuine critical locations, and s
  player.disable(false);player.observe([{id:'z',status:'offline'}]);assert.equal(played,2);
  await player.enable();assert.equal(played,3);time+=2000;player.observe([{id:'z',status:'offline'},{id:'q',status:'offline'}]);assert.equal(played,4);
  player.disable();
+});
+
+const flap='diagnostics.flapping',recovery='diagnostics.recovery',gaps='diagnostics.gaps';
+test('each diagnostic records independently and validates its own settings',t=>{
+ for(const id of [flap,recovery,gaps]){
+  const state=installed(id),f=fixture(t,state);
+  assert.deepEqual(state[id],id===flap?{enabled:true,days:7,threshold:2}:{enabled:true,days:7});
+  assert.equal(updateAddon(state,id,{action:'configure',days:30,threshold:5})[id].days,30);
+  assert.throws(()=>updateAddon(state,id,{action:'configure',days:365,threshold:5}));
+  if(id===flap)assert.throws(()=>updateAddon(state,id,{action:'configure',days:7,threshold:1}));
+  assert.equal(f.ops.report(id,f.branches).preview.observed,1);
+  f.set('disable',id);assert.throws(()=>f.ops.report(id,f.branches));
+  f.set('remove',id);assert.throws(()=>f.ops.report(id,f.branches));
+  assert.equal(JSON.parse(readFileSync(join(f.dataDir,'workspace-operations.json'))).open.length,0);
+ }
+});
+test('a change in severity is one incident and recoveries survive a restart',t=>{
+ const f=fixture(t,installed(flap,recovery,gaps));f.ops.reconcile();
+ for(const status of ['degraded','offline','online','offline','online']){
+  f.changeTime(SAMPLE_MS);f.status(status);
+ }
+ const last=new Date(f.time).toISOString();
+ assert.deepEqual(f.ops.report(flap,f.branches).preview.rows,[['Office',2,2,last]]);
+ assert.deepEqual(f.ops.report(recovery,f.branches).preview.rows,[['Office',90,120,2,last]]);
+ f.changeTime(SAMPLE_MS);f.status('degraded');f.changeTime(SAMPLE_MS);
+ f.restart(4*SAMPLE_MS);f.changeTime(SAMPLE_MS);f.status('online');
+ f.changeTime(SAMPLE_MS);f.status('unknown');f.changeTime(SAMPLE_MS);f.status('online');
+ assert.deepEqual(f.ops.report(recovery,f.branches).preview.rows,[['Office',90,120,2,last]]);
+ assert.deepEqual(f.ops.report(gaps,f.branches).preview.rows,[['Office',60,240,300]]);
+ f.set('disable',gaps);
+ assert.equal(f.ops.report(flap,f.branches).preview.total,1);
+});
+test('flap windows reset across breaks, suppression, unknown status, and the one-hour boundary',()=>{
+ const minute=60000,now=100*86400000;
+ const trace=(states,at=0)=>states.map((status,i)=>({name:'Warehouse',key:'branch:w',status,start:now-(100-i-at)*minute,end:now-(99-i-at)*minute}));
+ const event=['online','offline','online'];
+ const score=(seq,options={})=>diagnosticResults(flap,{days:7,threshold:2,...options},seq,now).rows.length;
+ const cycle=trace([...event,'degraded','online']);
+ assert.equal(score(cycle),1);
+ assert.equal(score(cycle,{threshold:3}),0);
+ for(const status of ['suppressed','unknown']){
+  assert.equal(score(trace([...event,status,...event])),0);
+  assert.equal(score(trace([...event,'degraded',status,'online'])),0);
+ }
+ assert.equal(score([...trace(event),...trace(event,5)]),0);
+ // Recovery starts at minute 2, then minute 62 (or 61 in the next case).
+ const edge=trace([...event,...Array(58).fill('online'),'degraded','online']);
+ assert.equal(score(edge),0);
+ assert.equal(score(trace([...event,...Array(57).fill('online'),'degraded','online'])),1);
+ const old=trace(['online','offline','online','offline','online'],-7*1440+98);
+ assert.equal(score(old),0);
+ assert.equal(score(old,{days:30}),1);
+ assert.equal(diagnosticResults(recovery,{days:7},trace(['offline','online','degraded']),now).rows.length,0);
+});
+test('diagnostic preview is bounded, CSV includes all sites and escapes formulas',t=>{
+ const f=fixture(t,installed(gaps));
+ for(let i=0;i<12;i++)f.branches.push({id:'s'+i,name:'=formula'+i,status:'unknown'});
+ f.ops.reconcile();f.changeTime(SAMPLE_MS);
+ const report=f.ops.report(gaps,f.branches);
+ assert.equal(report.preview.total,12);
+ assert.equal(report.preview.rows.length,10);
+ assert.equal(csvRows(report.text).length,13);
+ assert.match(report.text,/"'=formula/);
 });

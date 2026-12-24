@@ -121,6 +121,11 @@
 .plugin-store .store-dialog :is(.identity-provider-card,.notification-provider-card){margin:0;background:transparent;padding:0;border:0}
 .plugin-store .store-dialog :is(.identity-provider-card,.notification-provider-card)>summary{display:none}
 .plugin-store .store-dialog :is(.identity-provider-body,.notification-provider-body){padding:0}
+.plugin-store .diagnostic-results{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plugin-store .diagnostic-results li{border-radius:16px;padding:14px;background:var(--shop-soft)}
+.plugin-store .diagnostic-results dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;margin:10px 0 0}
+.plugin-store .diagnostic-results dt{font-size:12px;color:var(--shop-sub)}
+.plugin-store .diagnostic-results dd{font-weight:600;font-variant-numeric:tabular-nums;margin:0}
 @container (max-width:510px){
  .plugin-store .store-toolbar{grid-template-columns:1fr;gap:8px}
  .plugin-store .store-grid,.plugin-store .store-categories{gap:12px;grid-auto-rows:auto}

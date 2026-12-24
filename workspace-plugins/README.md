@@ -2,7 +2,8 @@
 
 Optional host-bundled extensions share the [workspace catalogue](catalog.mjs) between Open Map Monitor and Live Map.
 
-- **Icon packs**: install Google Material Symbols, Microsoft Fluent System Icons, Pictogrammers Material Design Icons, Bootstrap Icons or Lucide individually under Available plugins → Icon packs. Includes 136 map-focused upstream icons and role-specific assignments. One pack is active at a time; disabling it restores the original icon assignments. Existing infrastructure/geometric settings are migrated. See [source and licenses](ICON-PACKS.md).
+- **Icon packs** include 320 [map symbols](ICON-PACKS.md) across nine independent packs. Choose Font Awesome Free, Tabler Icons, Phosphor Icons, Heroicons, Google Material Symbols, Microsoft Fluent System Icons, Pictogrammers Material Design Icons, Bootstrap Icons or Lucide.
+- **Diagnostics** includes Flapping Locations, Recovery Time and Monitoring Gaps. Each offers an administrator preview and CSV download from the shared history recorder.
 - **Location Status Export** (`reports.location-export`): spreadsheet-ready UTF-8 CSV of the real location status, underlying suppressed status, monitored/offline device counts and mapping availability. Formula-like text is escaped.
 - **Incident Summary** (`reports.incident-summary`): current critical and degraded locations as plain text, with unknown and suppressed totals reported separately. Synthetic test alarms are excluded.
 

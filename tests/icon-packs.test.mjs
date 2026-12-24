@@ -5,10 +5,10 @@ import {ICON_PACKS,ICON_KINDS,iconPackNames,packGlyph,iconPackGlyph,activeIconPa
 test('real icon packs are independently installable, customizable and reversible',()=>{
  assert.deepEqual(normalizeAddons(undefined),{});
  const packs=ICON_PACKS.filter(pack=>!pack.legacy);
- assert.equal(packs.length,5);
+ assert.equal(packs.length,9);
  assert.equal(new Set(ADDONS.map(x=>x.id)).size,ADDONS.length);
  assert.ok(!ADDONS.some(x=>x.id==='appearance.icon-packs'));
- assert.equal(packs.reduce((n,pack)=>n+pack.iconCount,0),136);
+ assert.equal(packs.reduce((n,pack)=>n+pack.iconCount,0),320);
  for(const pack of packs){
   assert.equal(iconPackNames(pack.id).length,pack.iconCount);
   for(const [kind] of ICON_KINDS)assert.ok(packGlyph(pack.id,pack.defaults[kind]));
@@ -40,4 +40,30 @@ test('real icon packs are independently installable, customizable and reversible
  assert.ok(iconPackGlyph(migrated,{category:'Farm'}));
  assert.equal(normalizeAddons({'appearance.icon-packs':{enabled:false}})['icons.infrastructure'].enabled,false);
  assert.equal(normalizeAddons({[id]:{enabled:true,icons:{office:'<svg>'},secret:'private'}})[id].secret,undefined);
+});
+
+test('additional collections use safe SVG paths and persist custom selections across pack switches',()=>{
+ let state={};
+ for(const [id,count] of Object.entries({'icons.font-awesome':64,'icons.tabler':40,'icons.phosphor':40,'icons.heroicons':40})){
+  const names=iconPackNames(id);
+  assert.equal(names.length,count);
+  for(const name of names){
+   const glyph=packGlyph(id,name);
+   assert.match(glyph.viewBox,/^0 0 [0-9]+ [0-9]+$/);
+   for(const [tag,attrs] of glyph.elements){
+    assert.equal(tag,'path');
+    assert.ok(Object.keys(attrs).every(key=>['d','clip-rule','fill-rule'].includes(key)));
+    assert.match(attrs.d,/^[MmZzLlHhVvCcSsQqTtAa0-9., +\s-]+$/);
+   }
+  }
+  state=updateAddon(state,id,{action:'install'});
+  assert.equal(activeIconPack(state).id,id);
+  const icon=names.find(name=>name!==state[id].icons.farm);
+  state=updateAddon(state,id,{action:'configure',kind:'farm',icon});
+  assert.equal(iconPackGlyph(state,{category:'Farm'}),packGlyph(id,icon));
+ }
+ const saved=state['icons.font-awesome'].icons.farm;
+ state=updateAddon(normalizeAddons(JSON.parse(JSON.stringify(state))),'icons.font-awesome',{action:'enable'});
+ assert.equal(iconPackGlyph(state,{category:'Farm'}),packGlyph('icons.font-awesome',saved));
+ assert.equal(Object.values(state).filter(x=>x.enabled).length,1);
 });

@@ -10,6 +10,7 @@ const sections=new Map([
  ['Notifications',['Send incident alerts to your apps','M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 2 4 0M12 2v1']],
  ['Authentication',['Set up single sign-on for your team','M13 10a5.5 5.5 0 1 0-3 3l8 8h3v-4h-3v-3h-2zM7 7h.1']],
  ['Icon packs',['Choose map symbols for your locations','M12 2l5 8H7zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0']],
+ ['Diagnostics',['Find recurring outages and monitoring gaps','M3 12h4l3-7 4 14 3-7h4M3 3v3M21 18v3']],
  ['Reporting',['Export data and review availability','M5 3h10l4 4v14H5zM14 3v5h5M9 17v-3m3 3v-6m3 6v-4']],
  ['Operations',['Schedule maintenance and manage alerts','M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z']],
  ['Utilities',['Explore tools and reference adapters','M21 7a6 6 0 0 1-8 6l-7 7a2 2 0 0 1-3-3l7-7a6 6 0 0 1 7-8l-4 4 4 4z']],
@@ -43,7 +44,7 @@ export function storeItems(models,adapters=[]){
    const category=data.category||labels[kind];
    const status=record?.enabled?'Enabled':kind!=='addons'&&!record?.configured?'Setup required':'Disabled';
    const description=data.description||identities[id]||'Sign in with '+name+' through OpenID Connect.';
-   const keywords=kind==='identity'?'SSO authentication login sign in OIDC identity provider '+(data.hint||''):kind==='notifications'?'push alerts notification '+data.fields.map(f=>f.label).join(' '):'';
+   const keywords=kind==='identity'?'SSO authentication login sign in OIDC identity provider '+(data.hint||''):kind==='notifications'?'push alerts notification '+data.fields.map(f=>f.label).join(' '):data.iconCount?name.replaceAll(' ',''):'';
    result.push({kind,id,name,category,description,keywords,installed:!!record,record,data,status,
     meta:data.iconCount?data.iconCount+' icons':kind==='identity'?'Single sign-on':kind==='notifications'?'Alert delivery':data.report||'Map tools',
     blocked:kind==='identity'&&!models.identity.canConfigure?'Configure persistent storage and DATA_ENCRYPTION_KEY before installing sign-in providers.':''});
@@ -72,7 +73,7 @@ export function browseStore(items,{mode='available',query='',category='',sort='n
 export function pluginSearchGroups(){
  // Keep the search terms per provider, but group result titles by category.
  return Object.entries(collections).flatMap(([kind,items])=>items.filter(item=>!item.legacy).map(item=>({
-  title:item.category||labels[kind],keywords:[item.name,item.description,item.id,kind==='identity'?'SSO login OIDC identity provider':'',kind==='notifications'?'notification alerts push':''].join(' ')
+  title:item.category||labels[kind],keywords:[item.name,item.description,item.id,item.iconCount?item.name.replaceAll(' ',''):'',kind==='identity'?'SSO login OIDC identity provider':'',kind==='notifications'?'notification alerts push':''].join(' ')
  })));
 }
 

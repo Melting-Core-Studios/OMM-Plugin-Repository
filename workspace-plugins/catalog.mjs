@@ -4,6 +4,9 @@ export {ICON_PACKS,ICON_KINDS,iconPackGlyph,activeIconPack} from './icon-packs.m
  * endpoints or permission grants. Both applications use the same contract. */
 export const ADDONS=Object.freeze([
  ...ICON_PACKS,
+ Object.freeze({id:'diagnostics.flapping',name:'Flapping Locations',category:'Diagnostics',description:'Find sites that repeatedly fail and recover within an hour. Adjust the threshold to filter out isolated incidents.',report:'Run analysis'}),
+ Object.freeze({id:'diagnostics.recovery',name:'Recovery Time',category:'Diagnostics',description:'Rank locations by mean time to recovery (MTTR) and compare the longest incidents.',report:'Run analysis'}),
+ Object.freeze({id:'diagnostics.gaps',name:'Monitoring Gaps',category:'Diagnostics',description:'See where telemetry went unknown and how much time passed between interrupted observations.',report:'Run analysis'}),
  Object.freeze({id:'reports.location-export',name:'Location Status Export',category:'Reporting',description:'Download a spreadsheet-ready CSV of the current location statuses and device totals.',report:'Export CSV'}),
  Object.freeze({id:'reports.incident-summary',name:'Incident Summary',category:'Reporting',description:'Generate a plain-text handover of active critical and degraded locations, ready to copy into a ticket or message.',report:'Generate summary'}),
  Object.freeze({id:'operations.maintenance',name:'Maintenance Windows',category:'Operations',description:'Schedule warning suppression for individual locations. Monitoring continues and warnings resume automatically at the end.'}),
@@ -19,8 +22,16 @@ export const SLA_DAYS=Object.freeze([7,30,90]);
 export const SLA_TARGETS=Object.freeze([95,99,99.5,99.9,99.95,99.99]);
 export const REPORT_IDS=Object.freeze(ADDONS.filter(addon=>addon.report).map(addon=>addon.id));
 const availabilityId='reports.availability';
-const defaultsFor=id=>iconPack(id)?{icons:normalizePackIcons(id)}:id===availabilityId?{days:30,target:99.9}:{};
-const settingsFor=(id,entry)=>iconPack(id)?{icons:normalizePackIcons(id,entry.icons)}:id===availabilityId?{days:SLA_DAYS.includes(entry.days)?entry.days:30,target:SLA_TARGETS.includes(entry.target)?entry.target:99.9}:{};
+export const DIAGNOSTIC_IDS=Object.freeze(ADDONS.filter(addon=>addon.category==='Diagnostics').map(addon=>addon.id));
+export const FLAP_THRESHOLDS=Object.freeze([2,3,5,10]);
+function settingsFor(id,entry={}){
+ if(iconPack(id))return {icons:normalizePackIcons(id,entry.icons)};
+ if(id===availabilityId)return {days:SLA_DAYS.includes(entry.days)?entry.days:30,target:SLA_TARGETS.includes(entry.target)?entry.target:99.9};
+ if(!DIAGNOSTIC_IDS.includes(id))return {};
+ const days=SLA_DAYS.includes(entry.days)?entry.days:7;
+ if(id==='diagnostics.flapping')return {days,threshold:FLAP_THRESHOLDS.includes(entry.threshold)?entry.threshold:2};
+ return {days};
+}
 export function normalizeAddons(value){
  const result={};
  if(!value||typeof value!=='object'||Array.isArray(value))return result;
@@ -45,7 +56,7 @@ export function updateAddon(value,id,input){
  const next=normalizeAddons(value),old=next[id],pack=iconPack(id);
  if(input.action==='install'){
   if(old)return next;
-  next[id]={enabled:true,...defaultsFor(id)};
+  next[id]={enabled:true,...settingsFor(id)};
  }else if(input.action==='remove'){
   delete next[id];
  }else if(input.action==='enable'||input.action==='disable'){
@@ -55,7 +66,10 @@ export function updateAddon(value,id,input){
   if(!old)throw Error('Install the extension first');
   if(pack&&ICON_KINDS.some(([key])=>key===input.kind)&&typeof input.icon==='string'&&packGlyph(id,input.icon))next[id]={...old,icons:{...old.icons,[input.kind]:input.icon}};
   else if(id===availabilityId&&SLA_DAYS.includes(input.days)&&SLA_TARGETS.includes(input.target))next[id]={...old,days:input.days,target:input.target};
-  else throw Error('Invalid plugin configuration');
+  else if(DIAGNOSTIC_IDS.includes(id)&&SLA_DAYS.includes(input.days)&&
+          (id!=='diagnostics.flapping'||FLAP_THRESHOLDS.includes(input.threshold))){
+   next[id]={enabled:old.enabled,...settingsFor(id,input)};
+  }else throw Error('Invalid plugin configuration');
  }else throw Error('Invalid extension action');
  // Only one map appearance may be active. Keep other installed packs and
  // their saved icon choices, but disable them atomically on activation.

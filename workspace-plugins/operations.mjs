@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID,randomBytes} from 'node:crypto';
-import {activeAddon,addonReport,realLocationStatus,csvCell} from './catalog.mjs';
+import {diagnosticResults} from './diagnostics.mjs';
+import {DIAGNOSTIC_IDS,activeAddon,addonReport,realLocationStatus,csvCell} from './catalog.mjs';
 
 export const SAMPLE_MS=60_000,RETENTION_MS=90*86400000,MAX_INTERVALS=50_000,MAX_LOCATIONS=10_000;
 const maintenanceId='operations.maintenance',historyId='reports.incident-history',slaId='reports.availability';
@@ -26,7 +27,8 @@ function save(file,state,beforeWrite){
  try{fs.writeFileSync(tmp,JSON.stringify(state),{flag:'wx',mode:0o600});fs.renameSync(tmp,file);}finally{try{fs.unlinkSync(tmp)}catch{}}
 }
 const csv=(filename,rows)=>({filename,mime:'text/csv;charset=utf-8',text:'\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'});
-const historyEnabled=a=>activeAddon(a,historyId)||activeAddon(a,slaId);
+const historyIds=[historyId,slaId,...DIAGNOSTIC_IDS];
+const historyEnabled=a=>historyIds.some(id=>activeAddon(a,id));
 function prune(next,time){
  const cutoff=time-RETENTION_MS;
  next.closed=next.closed.filter(s=>s.end>cutoff).map(s=>s.start<cutoff?{...s,start:cutoff}:s);
@@ -126,11 +128,18 @@ export function createOperations({dataDir,addons,branches,keyFor,notify=()=>{},n
  }
  function report(id,rows){
   const time=now(),a=addons();
-  if(![historyId,slaId].includes(id))return addonReport(a,id,rows,time);
+  if(!historyIds.includes(id))return addonReport(a,id,rows,time);
   if(!activeAddon(a,id))throw Error('Enable the report extension first');
   if(loadError)throw Error(loadError);reconcile();
   if(error)throw Error(error);
   const all=[...state.closed,...state.open];
+  if(DIAGNOSTIC_IDS.includes(id)){
+   const {columns,rows:results,observed}=diagnosticResults(id,a[id],all,time);
+   const filename=id.slice('diagnostics.'.length)+'-'+a[id].days+'d-'+stamp(time).slice(0,10)+'.csv';
+   return {...csv(filename,[columns,...results]),preview:{
+    columns,rows:results.slice(0,10),total:results.length,observed,truncated:state.truncated,asOf:stamp(state.sampledAt)
+   }};
+  }
   if(id===historyId){
    const cutoff=time-RETENTION_MS;
    const records=all.filter(o=>o.end>=cutoff).sort((a,b)=>b.start-a.start||a.name.localeCompare(b.name));

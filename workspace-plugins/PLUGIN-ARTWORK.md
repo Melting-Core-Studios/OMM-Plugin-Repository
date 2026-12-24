@@ -51,3 +51,7 @@ The original artwork was obtained from the following pinned sources. Normalizati
 | bark | [Finb/Bark](https://github.com/Finb/Bark/blob/6b1ef7d806b00ca517e4561559e58c7b035b5871/docs/_media/Icon.png) |
 | pushsafer | [home-assistant/brands](https://github.com/home-assistant/brands/blob/e154ec99916596f7c4507ced5f47d5ca6199e43f/core_integrations/pushsafer/icon.png) |
 | extreme | [librenms/librenms](https://github.com/librenms/librenms/blob/826d2de0cf57e557ae235e0b4f7c6c8885fb0b9a/html/images/os/extreme.svg) |
+
+## Additional store tiles
+
+The pack tiles use artwork from the corresponding [pinned icon archives](ICON-PACKS.md). The Heroicons tile uses its shield-check symbol. The Diagnostics tiles use original line artwork.

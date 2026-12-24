@@ -127,3 +127,36 @@ Selected upstream source paths:
 
 Extracted from the actual installed pinned npm package, using the original SVG geometry.
 
+## Additional map collections
+
+These selections use SVG geometry extracted from the following pinned npm archives. The archive checksums use SHA-512. Each name in the list identifies an SVG file in the specified directory. The store uses a separate local tile image. We removed attributes unrelated to geometry and invisible alignment paths and applied map or tile colours. No fonts, remote scripts or runtime downloads are needed.
+
+### Font Awesome Free
+
+- [Fonticons, Inc.](https://github.com/FortAwesome/Font-Awesome) · `@fortawesome/fontawesome-free@6.7.2` · [CC BY 4.0](licenses/font-awesome.txt) · 64 icons
+- [Archive](https://registry.npmjs.org/@fortawesome/fontawesome-free/-/fontawesome-free-6.7.2.tgz) · `sha512-JUOtgFW6k9u4Y+xeIaEiLr3+cjoUPiAuLXoyKOJSia6Duzb7pq+A76P9ZdPDoAoxHdHzq6gE9/jKBGXlZT8FbA==`
+- Source pattern `svgs/solid/{name}.svg` · Store tile `svgs/brands/font-awesome.svg`
+- bag-shopping, basket-shopping, bolt, box-open, boxes-stacked, briefcase, building, building-flag, building-shield, building-user, camera, car, cart-shopping, cash-register, charging-station, city, cloud, computer, cow, database, desktop, ethernet, flag, gas-pump, globe, hospital, hotel, house, industry, landmark, laptop, leaf, location-dot, lock, map-location-dot, map-pin, mountain-sun, network-wired, pallet, plane, plug, print, satellite-dish, school, seedling, server, shield-halved, ship, shop, store, tower-broadcast, tower-cell, tractor, train, tree, truck, truck-fast, truck-ramp-box, video, warehouse, water, wheat-awn, wifi, wind
+
+Font Awesome Free 6.7.2 © 2024 Fonticons, Inc. [Original](https://fontawesome.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). SVG paths adapted for monochrome display.
+
+### Tabler Icons
+
+- [Paweł Kuna](https://github.com/tabler/tabler-icons) · `@tabler/icons@3.34.1` · [MIT](licenses/tabler.txt) · 40 icons
+- [Archive](https://registry.npmjs.org/@tabler/icons/-/icons-3.34.1.tgz) · `sha512-9gTnUvd7Fd/DmQgr3MKY+oJLa1RfNsQo8c/ir3TJAWghOuZXodbtbVp0QBY2DxWuuvrSZFys0HEbv1CoiI5y6A==`
+- Source pattern `icons/outline/{name}.svg` · Store tile `icons/filled/brand-tabler.svg`
+- antenna, basket, box, briefcase, building, building-bank, building-cottage, building-factory, building-hospital, building-skyscraper, building-store, building-warehouse, buildings, charging-pile, cloud, database, device-desktop, flag, gas-station, home, map-pin, network, package, packages, plane, plant, router, satellite, school, server, ship, shopping-cart, tir, tractor, tree, truck, truck-delivery, wheat, wifi, windmill
+
+### Phosphor Icons
+
+- [Phosphor Icons](https://github.com/phosphor-icons/core) · `@phosphor-icons/core@2.1.1` · [MIT](licenses/phosphor.txt) · 40 icons
+- [Archive](https://registry.npmjs.org/@phosphor-icons/core/-/core-2.1.1.tgz) · `sha512-v4ARvrip4qBCImOE5rmPUylOEK4iiED9ZyKjcvzuezqMaiRASCHKcRIuvvxL/twvLpkfnEODCOJp5dM4eZilxQ==`
+- Source pattern `assets/fill/{name}-fill.svg` · Store tile `assets/fill/phosphor-logo-fill.svg`
+- airplane, bank, barn, building-apartment, building-office, buildings, cash-register, cell-tower, charging-station, cloud, database, factory, farm, flag, gas-pump, globe, grains, hard-drives, hospital, house, map-pin, monitor, network, package, plant, plugs-connected, shield-check, shipping-container, shopping-bag, shopping-cart, storefront, tractor, train, tree, truck, van, video-camera, warehouse, wifi-high, windmill
+
+### Heroicons
+
+- [Tailwind Labs](https://github.com/tailwindlabs/heroicons) · `heroicons@2.2.0` · [MIT](licenses/heroicons.txt) · 40 icons
+- [Archive](https://registry.npmjs.org/heroicons/-/heroicons-2.2.0.tgz) · `sha512-yOwvztmNiBWqR946t+JdgZmyzEmnRMC2nxvHFC90bF1SUttwB6yJKYeme1JeEcBfobdOs827nCyiWBS2z/brog==`
+- Source pattern `24/solid/{name}.svg` · Store tile `24/solid/shield-check.svg`
+- academic-cap, archive-box, archive-box-arrow-down, banknotes, beaker, bolt, briefcase, building-library, building-office, building-office-2, building-storefront, circle-stack, cloud, cloud-arrow-up, computer-desktop, cpu-chip, cube, device-phone-mobile, fire, flag, globe-alt, globe-europe-africa, home, home-modern, key, lock-closed, map, map-pin, printer, server, server-stack, shield-check, shopping-bag, shopping-cart, signal, sun, truck, video-camera, wifi, wrench-screwdriver

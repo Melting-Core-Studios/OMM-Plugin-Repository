@@ -64,3 +64,11 @@ test('catalogue artwork uses local images, shares vendor marks and rejects unkno
  assert.notEqual(artwork('juniper.mist'),artwork('fortinet.fortigate'));
  for(const name of ['__proto__','constructor','https://example.org/logo.svg','unknown.adapter'])assert.equal(artwork(name),null);
 });
+
+test('new packs and diagnostics stay behind their own category, including on exact search',()=>{
+ assert.deepEqual(browseStore(items,{query:'fontawesome'}),{categories:[{name:'Icon packs',count:1}],plugins:[]});
+ assert.deepEqual(ids(browseStore(items,{query:'font awesome',category:'Icon packs'}).plugins),['icons.font-awesome']);
+ assert.deepEqual(ids(browseStore(items,{category:'Diagnostics'}).plugins).sort(),['diagnostics.flapping','diagnostics.gaps','diagnostics.recovery']);
+ assert.deepEqual(browseStore(items,{query:'mttr'}),{categories:[{name:'Diagnostics',count:1}],plugins:[]});
+ assert.ok(pluginSearchGroups().some(x=>x.title==='Icon packs'&&x.keywords.includes('FontAwesome')));
+});
