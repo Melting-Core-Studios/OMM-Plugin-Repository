@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {storeItems,filterStore,pluginSearchGroups} from '../workspace-plugins/plugin-store.mjs';
+import {storeItems,filterStore,browseStore,pluginSearchGroups} from '../workspace-plugins/plugin-store.mjs';
 import {artwork} from '../workspace-plugins/provider-art.mjs';
 
 const models={
@@ -32,7 +32,26 @@ test('filter combines provider, category and capability with accent-insensitive 
  assert.deepEqual(ids(filterStore(items,{query:'push Pushover'})),['notifications.pushover']);
  const byName=filterStore(items,{sort:'name'}).map(x=>x.name);
  assert.deepEqual(byName,[...byName].sort((a,b)=>a.localeCompare(b)));
- assert.ok(pluginSearchGroups().some(x=>x.title==='Pushover'));
+ assert.ok(pluginSearchGroups().some(x=>x.title==='Notifications'&&x.keywords.includes('Pushover')));
+});
+
+test('browsing always requires an explicit category, even for one search result',()=>{
+ for(const mode of ['available','installed']){
+  const root=browseStore(items,{mode});
+  assert.deepEqual(root.plugins,[]);
+  assert.equal(root.categories.reduce((n,group)=>n+group.count,0),filterStore(items,{mode}).length);
+  for(const {name,count} of root.categories){
+   const {plugins}=browseStore(items,{mode,category:name});
+   assert.equal(plugins.length,count);
+   assert.ok(plugins.every(p=>p.category===name&&p.installed===(mode==='installed')));
+   assert.deepEqual(ids(browseStore(items,{mode,category:name,sort:'desc'}).plugins),ids(plugins).reverse());
+  }
+ }
+ assert.deepEqual(browseStore(items,{query:'Pushover'}),{categories:[{name:'Notifications',count:1}],plugins:[]});
+ assert.deepEqual(browseStore(items,{query:'Pushover',category:'Authentication'}).plugins,[]);
+ assert.deepEqual(browseStore(items,{mode:'installed',query:'Pushover'}),{categories:[],plugins:[]});
+ assert.deepEqual(browseStore([]),{categories:[],plugins:[]});
+ assert.deepEqual(browseStore([{...adapter,category:'New category'}]).categories,[{name:'New category',count:1}]);
 });
 
 test('catalogue artwork uses local images, shares vendor marks and rejects unknown IDs',()=>{

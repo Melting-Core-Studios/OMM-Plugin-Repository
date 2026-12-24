@@ -33,13 +33,25 @@ export function packPreview(pack,icons){
  });
  return preview;
 }
-function packEditor(parent,item,save){
- const {data:pack,record}=item;
- const preview=packPreview(pack,record?.icons);
+function packMeta(pack){
  const meta=node('div','','pack-meta'),source=link('Source',pack.source);
  meta.append(node('span',pack.iconCount+' location icons · '+pack.license));if(source)meta.append(source);
- parent.append(preview,meta);
- if(!record)return;
+ return meta;
+}
+function packGallery(parent,pack){
+ const icons=node('ul','','store-icon-gallery');
+ icons.setAttribute('aria-label',pack.name+' icons');
+ for(const name of iconPackNames(pack.id)){
+  const entry=node('li');
+  entry.dataset.iconName=name;entry.title=name;
+  entry.append(createPackSvg(packGlyph(pack.id,name),{size:28}),node('span',name.replace(/[-_]/g,' ')));
+  icons.append(entry);
+ }
+ parent.append(packMeta(pack),icons);
+}
+function packEditor(parent,item,save){
+ const {data:pack,record}=item;
+ parent.append(packPreview(pack,record.icons),packMeta(pack));
  const grid=node('div','','store-fields');
  const options=iconPackNames(pack.id).map(name=>[name,name.replace(/[-_]/g,' ')]);
  for(const [kind,name] of ICON_KINDS){
@@ -57,21 +69,64 @@ function summary(parent,report){
  }),button('Download',()=>downloadAddonReport(report)));
  parent.replaceChildren(area,actions);
 }
+function adapterInfo(parent,item){
+ const meta=node('div','','store-meta');
+ const fields=new Set([item.publisher,item.version&&'v'+item.version,item.status,...(item.metadata||[])]);
+ for(const text of fields)if(text)meta.append(node('span',text));
+ const docs=link('Documentation',item.website);if(docs)meta.append(docs);
+ parent.append(meta);
+ if(item.warning)parent.append(node('p',item.warning,'store-warning'));
+}
+const guidance={
+ 'reports.location-export':'Enable the plugin, then select Export CSV in Manage to download a current snapshot.',
+ 'reports.incident-summary':'Use Manage to generate a summary, then copy the text or download it for handover.',
+ 'reports.incident-history':'Recording starts at installation. Export up to 90 days of observed status intervals.',
+ 'reports.availability':'Choose a 7, 30 or 90 day reporting period and a target. Unknown, suppressed and unobserved time are reported separately.',
+ 'reports.location-audit':'Run the audit from Manage to download a list of locations that need attention.',
+ 'reports.geojson':'Use Manage to download the mapped locations as a GeoJSON file for your GIS application.',
+ 'operations.audible-alerts':'Select Enable sound separately on each map or display to arm audio for that browser session.',
+ 'operations.maintenance':'Use Manage to choose locations and set start and end times. You can also cancel scheduled windows.'
+};
+// Browsing uses only public catalogue data and status summaries. Configuration
+// and credential fields are mounted exclusively through the Manage action.
+export function showPluginInfo(parent,item){
+ const {kind,data}=item;
+ parent.append(node('p',item.description,'store-description'));
+ let fields=item.requirements;
+ if(kind==='adapter')adapterInfo(parent,item);
+ if(kind==='addons'){
+  if(data.iconCount)packGallery(parent,data);
+  else if(guidance[item.id])parent.append(node('p',guidance[item.id]));
+ }
+ if(kind==='notifications'){
+  parent.append(node('p',data.help));
+  fields=data.fields.map(field=>field.label);
+  const docs=link('Setup documentation',data.docs);if(docs)parent.append(docs);
+ }
+ if(kind==='identity'){
+  parent.append(node('p','Register an OpenID Connect application with the redirect URI shown in Manage. Access is granted separately.'));
+  fields=['Client ID','Client secret'];
+  if(data.issuerMode==='tenant')fields.unshift('Tenant ID');
+  if(data.issuerMode==='configured')fields.unshift('Issuer URL');
+  if(data.issuer||data.hint)parent.append(node('small',data.issuer||data.hint));
+ }
+ if(fields?.length){
+  const list=node('div','','store-meta');
+  for(const field of fields)list.append(node('span',field));
+  parent.append(node('strong','Setup fields'),list);
+ }
+ if(item.blocked&&!item.installed)parent.append(node('p',item.blocked,'store-warning'));
+}
+
 // Provider forms are mounted only for the selected installed plugin. The host
 // keeps its original admin API, credential handling, and verification workflow.
-export function mountDetails(parent,item,{api,run,install,mutate,refresh,close,report}){
+export function mountDetails(parent,item,{api,run,mutate,refresh,close,report}){
  const {id,kind,record,data}=item;
  const actions=node('div','','store-actions');
  const action=(label,fn,style)=>actions.append(button(label,()=>run(fn),style));
  if(kind==='adapter'){
-  const meta=node('div','','store-meta');
-  for(const text of item.metadata||[])if(text)meta.append(node('span',text));
-  const docs=link('Documentation',item.website);if(docs)meta.append(docs);
-  parent.append(meta);
-  if(item.warning)parent.append(node('p',item.warning,'store-warning'));
-  if(item.installed){
-   for(const a of item.actions)action(a.label,async()=>{if(await a.run()!==false)close();},a.style);
-  }
+  adapterInfo(parent,item);
+  for(const a of item.actions)action(a.label,async()=>{if(await a.run()!==false)close();},a.style);
  }
  if(kind==='addons'){
   const configure=values=>run(async()=>{await mutate(item,'configure',values);refresh();},refresh);
@@ -108,17 +163,8 @@ export function mountDetails(parent,item,{api,run,install,mutate,refresh,close,r
   }
  }
  if(kind==='identity'||kind==='notifications'){
-  if(item.installed){
-   const mount=node('div','',kind==='identity'?'identity-panel':'notification-panel');parent.append(mount);
-   return (kind==='identity'?mountIdentityProviders:mountNotificationPanel)(mount,api,{providerId:id});
-  }
-  if(kind==='notifications'){
-   const docs=link('Setup documentation',data.docs);parent.append(node('p',data.help));if(docs)parent.append(docs);
-  }else if(data.hint)parent.append(node('p',data.hint));
- }
- if(!item.installed){
-  if(item.blocked)parent.append(node('p',item.blocked,'store-warning'));
-  else action(item.action||'Install',async()=>{if(await install(item)!==false)close();},'primary');
+  const mount=node('div','',kind==='identity'?'identity-panel':'notification-panel');parent.append(mount);
+  return (kind==='identity'?mountIdentityProviders:mountNotificationPanel)(mount,api,{providerId:id});
  }
  parent.append(actions);
 }
